@@ -4,158 +4,119 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mini Games Online – 2 Players</title>
+
+<!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
 <style>
-    /* ===== RESET E GLOBAL ===== */
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;color:#2d3748}
-    .container{background:white;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,0.3);max-width:800px;width:100%;min-height:500px;padding:40px;animation:slideIn 0.5s ease-out}
-    @keyframes slideIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-    .screen{display:none;animation:fadeIn 0.3s ease-out}
-    .screen.active{display:block}
-    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-    h1{text-align:center;font-size:2.5rem;font-weight:700;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
-    .subtitle{text-align:center;color:#718096;font-size:1.1rem;margin-bottom:40px}
-    .btn{background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;padding:16px 32px;border-radius:12px;font-size:1.1rem;font-weight:600;cursor:pointer;transition:all 0.3s ease;box-shadow:0 4px 15px rgba(102,126,234,0.4);font-family:'Poppins',sans-serif}
-    .btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(102,126,234,0.6)}
-    .btn:active{transform:translateY(0)}
-    .btn-secondary{background:linear-gradient(135deg,#f093fb,#f5576c);box-shadow:0 4px 15px rgba(245,87,108,0.4)}
-    .btn-secondary:hover{box-shadow:0 6px 20px rgba(245,87,108,0.6)}
-    .btn-success{background:linear-gradient(135deg,#4facfe,#00f2fe);box-shadow:0 4px 15px rgba(79,172,254,0.4)}
-    .btn-small{padding:10px 20px;font-size:0.9rem}
-    .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:30px}
-    .menu-btn{background:white;border:3px solid #e2e8f0;padding:30px 20px;border-radius:16px;font-size:1.2rem;font-weight:600;color:#2d3748;cursor:pointer;transition:all 0.3s ease;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
-    .menu-btn:hover{transform:translateY(-5px);border-color:#667eea;box-shadow:0 8px 25px rgba(102,126,234,0.3)}
-    .menu-btn .emoji{display:block;font-size:3rem;margin-bottom:10px}
-    .game-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;flex-wrap:wrap;gap:15px}
-    .game-title{font-size:2rem;font-weight:700;color:#2d3748}
-    .victory-message{background:linear-gradient(135deg,#ffd89b,#19547b);color:white;padding:20px;border-radius:16px;margin:20px 0;font-size:1.5rem;font-weight:700;animation:bounce 0.6s ease-in-out}
-    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-    /* Adicione aqui os estilos dos jogos (igual ao seu original) */
+/* ===== RESET E GLOBAL ===== */
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif;}
+body { background: linear-gradient(135deg,#667eea,#764ba2); display:flex; justify-content:center; align-items:center; min-height:100vh; color:#2d3748; padding:20px; }
+.container { background:white; border-radius:24px; box-shadow:0 20px 60px rgba(0,0,0,0.3); max-width:800px; width:100%; padding:40px; animation:slideIn 0.5s ease-out; }
+@keyframes slideIn { from{opacity:0;transform:translateY(30px);} to{opacity:1; transform:translateY(0);} }
+.screen { display:none; animation:fadeIn 0.3s ease-out; }
+.screen.active { display:block; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+h1 { text-align:center; font-size:2.5rem; font-weight:700; background:linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:10px; }
+.subtitle { text-align:center; color:#718096; font-size:1.1rem; margin-bottom:40px; }
+.btn { background:linear-gradient(135deg,#667eea,#764ba2); color:white; border:none; padding:16px 32px; border-radius:12px; font-size:1.1rem; font-weight:600; cursor:pointer; transition:all 0.3s ease; box-shadow:0 4px 15px rgba(102,126,234,0.4);}
+.btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(102,126,234,0.6);}
+.btn:active { transform:translateY(0); }
+.btn-secondary { background: linear-gradient(135deg,#f093fb,#f5576c); }
+.btn-success { background: linear-gradient(135deg,#4facfe,#00f2fe); }
+.btn-small { padding:10px 20px; font-size:0.9rem; }
+.menu-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; margin-top:30px; }
+.menu-btn { background:white; border:3px solid #e2e8f0; padding:30px 20px; border-radius:16px; font-size:1.2rem; font-weight:600; color:#2d3748; cursor:pointer; transition:all 0.3s ease; box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+.menu-btn:hover { transform:translateY(-5px); border-color:#667eea; box-shadow:0 8px 25px rgba(102,126,234,0.3);}
+.menu-btn .emoji { display:block; font-size:3rem; margin-bottom:10px;}
+.victory-message { background:linear-gradient(135deg,#ffd89b,#19547b); color:white; padding:20px; border-radius:16px; margin:20px 0; font-size:1.5rem; font-weight:700; animation:bounce 0.6s ease-in-out;}
+@keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+.players-container, .choices-container, .buzz-buttons, .answer-options { display:grid; gap:20px; margin:20px 0; }
+.players-container { grid-template-columns:1fr 1fr; }
+.player-box, .player-choices, .score-item, .question-box, .answer-btn { border-radius:16px; padding:20px; background:#f7fafc; border:2px solid #e2e8f0; }
+.player-name, .score-label, .question-text { font-weight:600; margin-bottom:10px; }
+.player-score, .score-value { font-size:2rem; color:#667eea; }
+.click-btn, .choice-btn, .buzz-btn, .answer-btn { cursor:pointer; transition:all 0.3s ease; }
+.choice-btn.selected { border-color:#667eea; background:#edf2f7; transform:scale(1.1);}
+.cell { aspect-ratio:1; display:flex; justify-content:center; align-items:center; font-size:3rem; font-weight:700; background:#f7fafc; border-radius:12px; border:3px solid #e2e8f0; cursor:pointer; transition:all 0.3s ease; }
+.cell.filled { cursor:not-allowed; }
+.cell.win { background:#c6f6d5; border-color:#48bb78; }
+.current-player { font-size:1.5rem; font-weight:600; margin:20px 0; }
+.feedback.correct { color:#48bb78; font-weight:600; }
+.feedback.incorrect { color:#f56565; font-weight:600; }
+.action-buttons { display:flex; gap:15px; justify-content:center; margin-top:30px; flex-wrap:wrap; }
+@media(max-width:768px){ .players-container,.choices-container,.buzz-buttons,.answer-options,.menu-grid{grid-template-columns:1fr;} .cell{font-size:2rem;} }
 </style>
 </head>
 <body>
 
 <div class="container">
-    <!-- MENU PRINCIPAL -->
-    <div id="menu" class="screen active">
-        <h1>🎮 Mini Games Online</h1>
-        <p class="subtitle">2 Players – Diversão em Rede</p>
-        <div class="menu-grid">
-            <button class="menu-btn" onclick="showGame('clickDuel')"><span class="emoji">⚡</span>Duelo de Cliques</button>
-            <button class="menu-btn" onclick="showGame('rps')"><span class="emoji">✊</span>Pedra, Papel, Tesoura</button>
-            <button class="menu-btn" onclick="showGame('tictactoe')"><span class="emoji">❌</span>Jogo da Velha</button>
-            <button class="menu-btn" onclick="showGame('quiz')"><span class="emoji">❓</span>Quiz Rápido</button>
-        </div>
+  <!-- MENU -->
+  <div id="menu" class="screen active">
+    <h1>🎮 Mini Games Online</h1>
+    <p class="subtitle">2 Players – Em Tempo Real</p>
+    <div class="menu-grid">
+      <button class="menu-btn" onclick="showGame('clickDuel')"><span class="emoji">⚡</span> Duelo de Cliques</button>
+      <button class="menu-btn" onclick="showGame('rps')"><span class="emoji">✊</span> Pedra, Papel, Tesoura</button>
+      <button class="menu-btn" onclick="showGame('tictactoe')"><span class="emoji">❌</span> Jogo da Velha</button>
+      <button class="menu-btn" onclick="showGame('quiz')"><span class="emoji">❓</span> Quiz Rápido</button>
     </div>
+  </div>
 
-    <!-- JOGOS (divs iguais ao seu código) -->
-    <!-- Exemplo do Duelo de Cliques -->
-    <div id="clickDuel" class="screen">
-        <div class="game-header">
-            <h2 class="game-title">⚡ Duelo de Cliques</h2>
-            <button class="btn btn-small btn-secondary" onclick="showMenu()">← Menu</button>
-        </div>
-        <div class="click-game">
-            <div class="timer" id="clickTimer">10</div>
-            <div class="players-container">
-                <div class="player-box" id="clickPlayer1Box">
-                    <div class="player-name">Jogador 1</div>
-                    <div class="player-score" id="clickScore1">0</div>
-                    <button class="btn click-btn" id="clickBtn1" onclick="sendClick(1)" disabled>Clique Aqui!</button>
-                </div>
-                <div class="player-box" id="clickPlayer2Box">
-                    <div class="player-name">Jogador 2</div>
-                    <div class="player-score" id="clickScore2">0</div>
-                    <button class="btn btn-secondary click-btn" id="clickBtn2" onclick="sendClick(2)" disabled>Clique Aqui!</button>
-                </div>
-            </div>
-            <div id="clickResult"></div>
-            <div class="action-buttons">
-                <button class="btn btn-success" onclick="startClickDuel()">Iniciar Duelo</button>
-                <button class="btn" onclick="resetClickDuel()">Reiniciar</button>
-            </div>
-        </div>
+  <!-- DUELO DE CLIQUES -->
+  <div id="clickDuel" class="screen">
+    <div class="game-header">
+      <h2 class="game-title">⚡ Duelo de Cliques</h2>
+      <button class="btn btn-small btn-secondary" onclick="showMenu()">← Menu</button>
     </div>
-
-    <!-- Outras divs de jogos: rps, tictactoe, quiz (iguais ao seu código) -->
+    <div class="players-container">
+      <div class="player-box"><div class="player-name">Jogador 1</div><div class="player-score" id="clickScore1">0</div><button class="btn click-btn" onclick="sendClick(1)">Clique!</button></div>
+      <div class="player-box"><div class="player-name">Jogador 2</div><div class="player-score" id="clickScore2">0</div><button class="btn btn-secondary click-btn" onclick="sendClick(2)">Clique!</button></div>
+    </div>
+  </div>
 
 </div>
 
-<!-- ===== FIREBASE ===== -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
 <script>
-    // ===== CONFIGURAÇÃO DO FIREBASE =====
-    const firebaseConfig = {
-        apiKey: "COLOQUE_SUA_API_KEY",
-        authDomain: "SEU_PROJETO.firebaseapp.com",
-        databaseURL: "https://SEU_PROJETO.firebaseio.com",
-        projectId: "SEU_PROJETO",
-        storageBucket: "SEU_PROJETO.appspot.com",
-        messagingSenderId: "SENDER_ID",
-        appId: "APP_ID"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+// Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyBdxd54oFM3eWH1duC5BTdJzjGGRDLMq-Q",
+  authDomain: "mary-cb817.firebaseapp.com",
+  databaseURL: "https://mary-cb817-default-rtdb.firebaseio.com",
+  projectId: "mary-cb817",
+  storageBucket: "mary-cb817.firebasestorage.app",
+  messagingSenderId: "887348832569",
+  appId: "1:887348832569:web:c6d9c32a1a1c402b8960e8",
+  measurementId: "G-86HWEH554E"
+};
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
 
-    // ===== NAVEGAÇÃO =====
-    function showMenu() {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById('menu').classList.add('active');
-    }
-    function showGame(id) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-    }
+// NAVEGAÇÃO
+function showMenu(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('menu').classList.add('active');}
+function showGame(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active');}
 
-    // ===== MINI GAME ONLINE: DUELO DE CLIQUES =====
-    function startClickDuel() {
-        db.ref('clickDuel').set({player1:0, player2:0, time:10, active:true});
-    }
-
-    function sendClick(player) {
-        const key = player===1?'player1':'player2';
-        db.ref('clickDuel/'+key).transaction(value => (value||0)+1);
-    }
-
-    // Atualizar interface em tempo real
-    db.ref('clickDuel').on('value', snapshot=>{
-        const data = snapshot.val();
-        if(!data) return;
+// DUEL DE CLIQUES ONLINE
+const gameId = "duelo1";
+function sendClick(player){
+    const clickRef = database.ref(`games/${gameId}/clicks`);
+    clickRef.transaction(current=>{
+        if(!current) current={player1:0,player2:0};
+        current[`player${player}`]++;
+        return current;
+    });
+}
+database.ref(`games/${gameId}/clicks`).on("value", snapshot=>{
+    const data = snapshot.val();
+    if(data){
         document.getElementById('clickScore1').textContent = data.player1;
         document.getElementById('clickScore2').textContent = data.player2;
-        document.getElementById('clickTimer').textContent = data.time;
-
-        if(data.active){
-            document.getElementById('clickBtn1').disabled = false;
-            document.getElementById('clickBtn2').disabled = false;
-        } else {
-            document.getElementById('clickBtn1').disabled = true;
-            document.getElementById('clickBtn2').disabled = true;
-            let resultHTML = '';
-            if(data.player1>data.player2){
-                resultHTML = '<div class="victory-message">🏆 Jogador 1 Venceu!</div>';
-            } else if(data.player2>data.player1){
-                resultHTML = '<div class="victory-message">🏆 Jogador 2 Venceu!</div>';
-            } else {
-                resultHTML = '<div class="victory-message">🤝 Empate!</div>';
-            }
-            document.getElementById('clickResult').innerHTML = resultHTML;
-        }
-    });
-
-    // Contador
-    setInterval(()=>{
-        db.ref('clickDuel').once('value').then(snapshot=>{
-            const data = snapshot.val();
-            if(data && data.active && data.time>0){
-                db.ref('clickDuel/time').set(data.time-1);
-                if(data.time-1<=0) db.ref('clickDuel/active').set(false);
-            }
-        });
-    },1000);
+    }
+});
 </script>
 
 </body>
